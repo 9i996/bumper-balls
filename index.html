@@ -371,14 +371,14 @@ addEventListener('pointercancel', touchEnd);
 
 // 画面亮度 GAMMA:键盘 - / =,或触屏左下角 − / +(支持长按连调)。存本地,重启仍生效。
 const GAMMA_MIN = 0.5, GAMMA_MAX = 8;
-let gamma = Math.min(GAMMA_MAX, Math.max(GAMMA_MIN, Number(saved.get('gamma', 1)))) || 1;
+let gamma = Math.min(GAMMA_MAX, Math.max(GAMMA_MIN, Number(saved.get('gamma-v2', 1)))) || 1;
 const gammaUI = $('gamma-ui'), gammaToast = $('gamma-toast');
 const _baseBg = new THREE.Color(PALETTE.background);   // 原始背景色:提亮时从它重新计算
 let gammaToastTimer;
 function setGamma(v) {
   gamma = Math.round(Math.min(GAMMA_MAX, Math.max(GAMMA_MIN, v)) * 20) / 20;   // 0.05 步进
   applyGamma();
-  saved.set('gamma', gamma);
+  saved.set('gamma-v2', gamma);
   gammaToast.textContent = `亮度 GAMMA ${gamma.toFixed(2)}`;
   gammaToast.style.opacity = 1;
   clearTimeout(gammaToastTimer);

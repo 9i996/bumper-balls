@@ -4110,8 +4110,7 @@ void main() {
 const NAME = 'bumper-balls';
 const PALETTE = themed({
   mode: 'dark',
-  background: '#1a1b26', foreground: '#a9b1d6', accent: '#7aa2f7', muted: '#414868',
-  red: '#f7768e', green: '#9ece6a', yellow: '#e0af68', blue: '#7aa2f7', magenta: '#ad8ee6', cyan: '#449dab', orange: '#eb927b',
+  background: '#282828', foreground: '#d4be98', accent: '#7daea3', muted: '#665c54', red: '#ea6962', green: '#a9b665', yellow: '#d8a657', blue: '#7daea3', magenta: '#d3869b', cyan: '#89b482', orange: '#e1875c',
 });
 const BEST_IS = 'higher';                 // 'lower' for times and move counts: then only a won round can set it
 const formatScore = value => Math.floor(value).toLocaleString();
@@ -4382,14 +4381,14 @@ addEventListener('pointercancel', touchEnd);
 
 // 画面亮度 GAMMA:键盘 - / =,或触屏左下角 − / +(支持长按连调)。存本地,重启仍生效。
 const GAMMA_MIN = 0.5, GAMMA_MAX = 8;
-let gamma = Math.min(GAMMA_MAX, Math.max(GAMMA_MIN, Number(saved.get('gamma', 1)))) || 1;
+let gamma = Math.min(GAMMA_MAX, Math.max(GAMMA_MIN, Number(saved.get('gamma-v2', 1)))) || 1;
 const gammaUI = $('gamma-ui'), gammaToast = $('gamma-toast');
 const _baseBg = new THREE.Color(PALETTE.background);   // 原始背景色:提亮时从它重新计算
 let gammaToastTimer;
 function setGamma(v) {
   gamma = Math.round(Math.min(GAMMA_MAX, Math.max(GAMMA_MIN, v)) * 20) / 20;   // 0.05 步进
   applyGamma();
-  saved.set('gamma', gamma);
+  saved.set('gamma-v2', gamma);
   gammaToast.textContent = `亮度 GAMMA ${gamma.toFixed(2)}`;
   gammaToast.style.opacity = 1;
   clearTimeout(gammaToastTimer);
