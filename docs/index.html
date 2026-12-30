@@ -4380,20 +4380,26 @@ addEventListener('pointerup', touchEnd);
 addEventListener('pointercancel', touchEnd);
 
 // 画面亮度 GAMMA:键盘 - / =,或触屏左下角 − / +(支持长按连调)。存本地,重启仍生效。
-const GAMMA_MIN = 0.5, GAMMA_MAX = 2;
+const GAMMA_MIN = 0.5, GAMMA_MAX = 3;
 let gamma = Math.min(GAMMA_MAX, Math.max(GAMMA_MIN, Number(saved.get('gamma', 1)))) || 1;
 const gammaUI = $('gamma-ui'), gammaToast = $('gamma-toast');
+const _baseBg = new THREE.Color(PALETTE.background);   // 原始背景色:提亮时从它重新计算
 let gammaToastTimer;
 function setGamma(v) {
   gamma = Math.round(Math.min(GAMMA_MAX, Math.max(GAMMA_MIN, v)) * 20) / 20;   // 0.05 步进
-  renderer.toneMappingExposure = gamma;
+  applyGamma();
   saved.set('gamma', gamma);
   gammaToast.textContent = `亮度 GAMMA ${gamma.toFixed(2)}`;
   gammaToast.style.opacity = 1;
   clearTimeout(gammaToastTimer);
   gammaToastTimer = setTimeout(() => (gammaToast.style.opacity = 0), 1200);
 }
-renderer.toneMappingExposure = gamma;
+function applyGamma() {   // 曝光只作用于渲染物体;背景和雾不经过色调映射,需要单独提亮
+  renderer.toneMappingExposure = gamma;
+  scene.background.copy(_baseBg).multiplyScalar(gamma);
+  scene.fog.color.copy(scene.background);
+}
+applyGamma();
 if (IS_TOUCH) gammaUI.style.display = 'flex';
 let _gammaRepeat;
 const gammaStop = () => { clearInterval(_gammaRepeat); _gammaRepeat = null; };
