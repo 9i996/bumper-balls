@@ -4176,7 +4176,6 @@ try {
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.LinearToneMapping;   // 让 toneMappingExposure 成为亮度(GAMMA)旋钮
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.prepend(renderer.domElement);
@@ -4380,24 +4379,24 @@ addEventListener('pointerup', touchEnd);
 addEventListener('pointercancel', touchEnd);
 
 // 画面亮度 GAMMA:键盘 - / =,或触屏左下角 − / +(支持长按连调)。存本地,重启仍生效。
+// 用画布整体亮度合成(GPU 一次乘法)而不是渲染曝光:物体、背景、雾、粒子统一提亮,
+// 效果等同直接调屏幕亮度,不会出现"物体亮了背景还是黑"的割裂感。
 const GAMMA_MIN = 0.5, GAMMA_MAX = 8;
-let gamma = Math.min(GAMMA_MAX, Math.max(GAMMA_MIN, Number(saved.get('gamma-v2', 1)))) || 1;
+const GAMMA_DEFAULT = IS_TOUCH ? 1.25 : 1;   // 手机屏幕普遍偏暗,触屏默认先提一档
+let gamma = Math.min(GAMMA_MAX, Math.max(GAMMA_MIN, Number(saved.get('gamma-v3', GAMMA_DEFAULT)))) || GAMMA_DEFAULT;
 const gammaUI = $('gamma-ui'), gammaToast = $('gamma-toast');
-const _baseBg = new THREE.Color(PALETTE.background);   // 原始背景色:提亮时从它重新计算
 let gammaToastTimer;
 function setGamma(v) {
   gamma = Math.round(Math.min(GAMMA_MAX, Math.max(GAMMA_MIN, v)) * 20) / 20;   // 0.05 步进
   applyGamma();
-  saved.set('gamma-v2', gamma);
+  saved.set('gamma-v3', gamma);
   gammaToast.textContent = `亮度 GAMMA ${gamma.toFixed(2)}`;
   gammaToast.style.opacity = 1;
   clearTimeout(gammaToastTimer);
   gammaToastTimer = setTimeout(() => (gammaToast.style.opacity = 0), 1200);
 }
-function applyGamma() {   // 曝光只作用于渲染物体;背景和雾不经过色调映射,需要单独提亮
-  renderer.toneMappingExposure = gamma;
-  scene.background.copy(_baseBg).multiplyScalar(gamma);
-  scene.fog.color.copy(scene.background);
+function applyGamma() {
+  renderer.domElement.style.filter = gamma === 1 ? '' : `brightness(${gamma})`;
 }
 applyGamma();
 if (IS_TOUCH) gammaUI.style.display = 'flex';
